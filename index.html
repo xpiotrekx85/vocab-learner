@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notatnik do Nauki Słówek Angielskich</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            font-size: 2em;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab-button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: rgba(255,255,255,0.2);
+            color: white;
+        }
+
+        .tab-button.active {
+            background: white;
+            color: #667eea;
+        }
+
+        .tab-button:hover {
+            background: white;
+            color: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .form-section {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+            font-size: 0.95em;
+        }
+
+        input[type="text"],
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 1em;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px 20px;
+            font-size: 1em;
+            font-weight: 600;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-add {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-add:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-clear {
+            background: #f0f0f0;
+            color: #666;
+        }
+
+        .btn-clear:hover {
+            background: #e0e0e0;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+        }
+
+        .btn-success {
+            background: #51cf66;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #40c057;
+        }
+
+        .btn-danger {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #ee5a52;
+        }
+
+        .vocabulary-list {
+            display: grid;
+            gap: 20px;
+        }
+
+        .vocab-card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border-left: 5px solid #667eea;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .vocab-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        .vocab-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .english-word {
+            font-size: 1.5em;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .translation {
+            font-size: 1.1em;
+            color: #764ba2;
+            font-weight: 600;
+        }
+
+        .vocab-content {
+            margin: 15px 0;
+            line-height: 1.8;
+        }
+
+        .content-section {
+            margin-bottom: 12px;
+        }
+
+        .content-label {
+            font-weight: 600;
+            color: #555;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .content-text {
+            color: #333;
+            margin-top: 5px;
+            padding-left: 15px;
+            border-left: 3px solid #e0e0e0;
+        }
+
+        .btn-delete {
+            background: #ff6b6b;
+            color: white;
+            padding: 8px 15px;
+            font-size: 0.9em;
+        }
+
+        .btn-delete:hover {
+            background: #ee5a52;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+            font-size: 1.1em;
+        }
+
+        .stats {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .stats-number {
+            font-size: 2em;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .stats-label {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        /* Learning Mode */
+        .learning-container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .learning-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .learning-progress {
+            background: #f0f0f0;
+            height: 10px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .learning-progress-bar {
+            background: #667eea;
+            height: 100%;
+            transition: width 0.3s;
+        }
+
+        .flashcard {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 30px;
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .flashcard:hover {
+            transform: scale(1.02);
+        }
+
+        .flashcard-front {
+            font-size: 2em;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .flashcard-hint {
+            font-size: 0.9em;
+            opacity: 0.8;
+        }
+
+        .flashcard-back {
+            font-size: 1.2em;
+            font-weight: 600;
+        }
+
+        .learning-controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .learning-controls button {
+            padding: 15px;
+        }
+
+        .learning-option {
+            margin-bottom: 15px;
+            padding: 15px;
+            background: #f9f9f9;
+            border-radius: 6px;
+            border: 2px solid #e0e0e0;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .learning-option:hover {
+            border-color: #667eea;
+            background: #f0f0ff;
+        }
+
+        .learning-option.selected {
+            border-color: #667eea;
+            background: #e8e9f8;
+        }
+
+        .learning-option.correct {
+            border-color: #51cf66;
+            background: #e7f5e7;
+        }
+
+        .learning-option.incorrect {
+            border-color: #ff6b6b;
+            background: #ffe7e7;
+        }
+
+        .quiz-score {
+            text-align: center;
+            padding: 40px;
+            background: white;
+            border-radius: 10px;
+        }
+
+        .quiz-score h2 {
+            font-size: 2em;
+            margin-bottom: 20px;
+            color: #667eea;
+        }
+
+        .quiz-score .score-number {
+            font-size: 3em;
+            font-weight: 700;
+            color: #667eea;
+            margin: 20px 0;
+        }
+
+        .quiz-score .score-percentage {
+            font-size: 1.5em;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📚 Mój Notatnik - Słówka Angielskie</h1>
+
+        <div class="tabs">
+            <button class="tab-button active" onclick="switchTab('manage')">📝 Zarządzaj słówkami</button>
+            <button class="tab-button" onclick="switchTab('flashcards')">🎴 Fiszki</button>
+            <button class="tab-button" onclick="switchTab('quiz')">❓ Quiz</button>
+        </div>
+
+        <!-- TAB 1: Manage -->
+        <div id="manage" class="tab-content active">
+            <div class="form-section">
+                <h2 style="margin-bottom: 20px; color: #333;">Dodaj nowe słowo</h2>
+
+                <div class="form-group">
+                    <label for="english">Słowo angielskie:</label>
+                    <input type="text" id="english" placeholder="np. persevere">
+                </div>
+
+                <div class="form-group">
+                    <label for="polish">Tłumaczenie (PL):</label>
+                    <input type="text" id="polish" placeholder="np. wytrwać, obstać">
+                </div>
+
+                <div class="form-group">
+                    <label for="defPL">Definicja po polsku:</label>
+                    <textarea id="defPL" placeholder="Wyjaśnij słowo swoimi słowami..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="defEN">Definicja po angielsku:</label>
+                    <textarea id="defEN" placeholder="Explain the word in English..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="examplePL">Przykładowe zdanie (PL):</label>
+                    <textarea id="examplePL" placeholder="np. Pomimo trudności, musiał wytrwać."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="exampleEN">Przykładowe zdanie (EN):</label>
+                    <textarea id="exampleEN" placeholder="e.g. Despite the difficulties, he had to persevere."></textarea>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn-add" onclick="addWord()">+ Dodaj słowo</button>
+                    <button class="btn-clear" onclick="clearForm()">Wyczyść formularz</button>
+                </div>
+            </div>
+
+            <div class="form-section" style="margin-top: 20px;">
+                <h2 style="margin-bottom: 20px; color: #333;">Import/Export</h2>
+                <div class="button-group">
+                    <button class="btn-primary" onclick="exportToCSV()">📥 Pobierz jako CSV</button>
+                    <button class="btn-primary" onclick="document.getElementById('csvInput').click()">📤 Wgraj CSV</button>
+                    <input type="file" id="csvInput" accept=".csv" style="display: none;" onchange="importFromCSV(event)">
+                </div>
+            </div>
+
+            <div class="stats">
+                <div class="stats-number" id="wordCount">0</div>
+                <div class="stats-label">Słówek w notatniku</div>
+            </div>
+
+            <div id="vocabularyContainer"></div>
+        </div>
+
+        <!-- TAB 2: Flashcards -->
+        <div id="flashcards" class="tab-content">
+            <div class="learning-container">
+                <div id="flashcardsContent"></div>
+            </div>
+        </div>
+
+        <!-- TAB 3: Quiz -->
+        <div id="quiz" class="tab-content">
+            <div class="learning-container">
+                <div id="quizContent"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let vocabulary = [];
+        let currentFlashcardIndex = 0;
+        let flashcardFlipped = false;
+        let currentQuizIndex = 0;
+        let quizScore = 0;
+        let currentQuizAnswered = false;
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-button').forEach(el => el.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+
+            if (tabName === 'flashcards') initFlashcards();
+            if (tabName === 'quiz') initQuiz();
+        }
+
+        function addWord() {
+            const english = document.getElementById('english').value.trim();
+            const polish = document.getElementById('polish').value.trim();
+            const defPL = document.getElementById('defPL').value.trim();
+            const defEN = document.getElementById('defEN').value.trim();
+            const examplePL = document.getElementById('examplePL').value.trim();
+            const exampleEN = document.getElementById('exampleEN').value.trim();
+
+            if (!english || !polish) {
+                alert('Proszę uzupełnić co najmniej słowo angielskie i tłumaczenie!');
+                return;
+            }
+
+            vocabulary.push({
+                id: Date.now(),
+                english,
+                polish,
+                defPL,
+                defEN,
+                examplePL,
+                exampleEN
+            });
+
+            clearForm();
+            renderVocabulary();
+            saveToStorage();
+        }
+
+        function deleteWord(id) {
+            vocabulary = vocabulary.filter(word => word.id !== id);
+            renderVocabulary();
+            saveToStorage();
+        }
+
+        function clearForm() {
+            document.getElementById('english').value = '';
+            document.getElementById('polish').value = '';
+            document.getElementById('defPL').value = '';
+            document.getElementById('defEN').value = '';
+            document.getElementById('examplePL').value = '';
+            document.getElementById('exampleEN').value = '';
+            document.getElementById('english').focus();
+        }
+
+        function renderVocabulary() {
+            const container = document.getElementById('vocabularyContainer');
+            document.getElementById('wordCount').textContent = vocabulary.length;
+
+            if (vocabulary.length === 0) {
+                container.innerHTML = '<div class="empty-state">Brak słówek. Dodaj pierwsze słowo, aby zacząć! 😊</div>';
+                return;
+            }
+
+            container.innerHTML = '<div class="vocabulary-list">' + vocabulary.map(word => `
+                <div class="vocab-card">
+                    <div class="vocab-header">
+                        <div>
+                            <div class="english-word">${word.english}</div>
+                            <div class="translation">${word.polish}</div>
+                        </div>
+                        <button class="btn-delete" onclick="deleteWord(${word.id})">Usuń</button>
+                    </div>
+                    <div class="vocab-content">
+                        ${word.defPL ? `<div class="content-section"><div class="content-label">📖 Definicja (PL)</div><div class="content-text">${word.defPL}</div></div>` : ''}
+                        ${word.defEN ? `<div class="content-section"><div class="content-label">📖 Definition (EN)</div><div class="content-text">${word.defEN}</div></div>` : ''}
+                        ${word.examplePL ? `<div class="content-section"><div class="content-label">💬 Przykład (PL)</div><div class="content-text">"${word.examplePL}"</div></div>` : ''}
+                        ${word.exampleEN ? `<div class="content-section"><div class="content-label">💬 Example (EN)</div><div class="content-text">"${word.exampleEN}"</div></div>` : ''}
+                    </div>
+                </div>
+            `).join('') + '</div>';
+        }
+
+        function initFlashcards() {
+            if (vocabulary.length === 0) {
+                document.getElementById('flashcardsContent').innerHTML = '<div class="empty-state">Dodaj słówka, aby zacząć naukę fiszkami!</div>';
+                return;
+            }
+
+            currentFlashcardIndex = 0;
+            flashcardFlipped = false;
+            renderFlashcard();
+        }
+
+        function renderFlashcard() {
+            const word = vocabulary[currentFlashcardIndex];
+            const progress = ((currentFlashcardIndex + 1) / vocabulary.length) * 100;
+
+            let html = `
+                <div class="learning-header">
+                    <h2>Fiszki - Nauka</h2>
+                    <p style="color: #666; margin-top: 10px;">Kliknij kartkę, aby odwrócić</p>
+                </div>
+                <div class="learning-progress">
+                    <div class="learning-progress-bar" style="width: ${progress}%"></div>
+                </div>
+                <p style="text-align: center; color: #999; margin-bottom: 20px;">${currentFlashcardIndex + 1} z ${vocabulary.length}</p>
+            `;
+
+            if (!flashcardFlipped) {
+                html += `
+                    <div class="flashcard" onclick="flipFlashcard()">
+                        <div class="flashcard-front">${word.english}</div>
+                        <div class="flashcard-hint">kliknij, aby zobaczyć tłumaczenie</div>
+                    </div>
+                `;
+            } else {
+                html += `
+                    <div class="flashcard" onclick="flipFlashcard()">
+                        <div class="flashcard-back">${word.polish}</div>
+                        <div class="flashcard-hint">kliknij, aby wrócić</div>
+                    </div>
+                `;
+            }
+
+            html += `
+                <div class="learning-controls">
+                    <button class="btn-danger" onclick="previousFlashcard()" ${currentFlashcardIndex === 0 ? 'disabled' : ''}>← Poprzednie</button>
+                    <button class="btn-primary" onclick="nextFlashcard()" ${currentFlashcardIndex === vocabulary.length - 1 ? 'disabled' : ''}>Następne →</button>
+                </div>
+            `;
+
+            document.getElementById('flashcardsContent').innerHTML = html;
+        }
+
+        function flipFlashcard() {
+            flashcardFlipped = !flashcardFlipped;
+            renderFlashcard();
+        }
+
+        function nextFlashcard() {
+            if (currentFlashcardIndex < vocabulary.length - 1) {
+                currentFlashcardIndex++;
+                flashcardFlipped = false;
+                renderFlashcard();
+            }
+        }
+
+        function previousFlashcard() {
+            if (currentFlashcardIndex > 0) {
+                currentFlashcardIndex--;
+                flashcardFlipped = false;
+                renderFlashcard();
+            }
+        }
+
+        function initQuiz() {
+            if (vocabulary.length === 0) {
+                document.getElementById('quizContent').innerHTML = '<div class="empty-state">Dodaj słówka, aby zacząć quiz!</div>';
+                return;
+            }
+
+            currentQuizIndex = 0;
+            quizScore = 0;
+            currentQuizAnswered = false;
+            renderQuizQuestion();
+        }
+
+        function renderQuizQuestion() {
+            if (currentQuizIndex >= vocabulary.length) {
+                renderQuizScore();
+                return;
+            }
+
+            const word = vocabulary[currentQuizIndex];
+            const progress = ((currentQuizIndex + 1) / vocabulary.length) * 100;
+
+            // Generate wrong answers
+            let wrongAnswers = vocabulary
+                .filter(w => w.id !== word.id)
+                .sort(() => Math.random() - 0.5)
+                .slice(0, 3)
+                .map(w => w.polish);
+
+            let options = [word.polish, ...wrongAnswers].sort(() => Math.random() - 0.5);
+
+            let html = `
+                <div class="learning-header">
+                    <h2>Quiz - Przetłumacz słowo</h2>
+                </div>
+                <div class="learning-progress">
+                    <div class="learning-progress-bar" style="width: ${progress}%"></div>
+                </div>
+                <p style="text-align: center; color: #999; margin-bottom: 20px;">${currentQuizIndex + 1} z ${vocabulary.length}</p>
+                
+                <div style="background: #f0f0f0; padding: 20px; border-radius: 6px; text-align: center; margin-bottom: 30px;">
+                    <p style="color: #666; font-size: 0.9em; margin-bottom: 10px;">Co oznacza słowo?</p>
+                    <p style="font-size: 1.8em; font-weight: 700; color: #667eea;">${word.english}</p>
+                </div>
+            `;
+
+            options.forEach((option, index) => {
+                const isCorrect = option === word.polish;
+                html += `
+                    <div class="learning-option" onclick="answerQuiz(${index}, '${option.replace(/'/g, "\\'")}', ${isCorrect})" 
+                         style="pointer-events: ${currentQuizAnswered ? 'none' : 'auto'}; opacity: ${currentQuizAnswered ? '0.7' : '1'};">
+                        ${option}
+                    </div>
+                `;
+            });
+
+            if (currentQuizAnswered) {
+                html += `
+                    <button class="btn-primary" onclick="nextQuizQuestion()" style="width: 100%; margin-top: 20px;">
+                        Następne →
+                    </button>
+                `;
+            }
+
+            document.getElementById('quizContent').innerHTML = html;
+        }
+
+        function answerQuiz(index, answer, isCorrect) {
+            if (currentQuizAnswered) return;
+
+            const options = document.querySelectorAll('.learning-option');
+            const word = vocabulary[currentQuizIndex];
+
+            if (isCorrect) {
+                quizScore++;
+                options[index].classList.add('correct');
+            } else {
+                options[index].classList.add('incorrect');
+                // Highlight correct answer
+                options.forEach((opt, i) => {
+                    if (opt.textContent === word.polish) {
+                        opt.classList.add('correct');
+                    }
+                });
+            }
+
+            currentQuizAnswered = true;
+            renderQuizQuestion();
+        }
+
+        function nextQuizQuestion() {
+            currentQuizIndex++;
+            currentQuizAnswered = false;
+            renderQuizQuestion();
+        }
+
+        function renderQuizScore() {
+            const percentage = Math.round((quizScore / vocabulary.length) * 100);
+            const html = `
+                <div class="quiz-score">
+                    <h2>Quiz ukończony! 🎉</h2>
+                    <div class="score-number">${quizScore}/${vocabulary.length}</div>
+                    <div class="score-percentage">${percentage}%</div>
+                    <p style="color: #666; margin-top: 20px;">
+                        ${percentage === 100 ? 'Perfekcyjnie! 🏆' : 
+                          percentage >= 80 ? 'Świetnie! 🌟' : 
+                          percentage >= 60 ? 'Niezle! 👍' : 
+                          'Spróbuj jeszcze raz! 💪'}
+                    </p>
+                    <button class="btn-primary" onclick="initQuiz()" style="width: 100%; margin-top: 20px;">Powtórz quiz</button>
+                </div>
+            `;
+            document.getElementById('quizContent').innerHTML = html;
+        }
+
+        function saveToStorage() {
+            localStorage.setItem('vocabulary', JSON.stringify(vocabulary));
+        }
+
+        function loadFromStorage() {
+            const saved = localStorage.getItem('vocabulary');
+            if (saved) {
+                vocabulary = JSON.parse(saved);
+                renderVocabulary();
+            }
+        }
+
+        function exportToCSV() {
+            if (vocabulary.length === 0) {
+                alert('Brak słówek do eksportu!');
+                return;
+            }
+
+            // CSV headers
+            const headers = ['English', 'Polish', 'Definition PL', 'Definition EN', 'Example PL', 'Example EN'];
+            
+            // CSV rows
+            const rows = vocabulary.map(word => [
+                escapeCSV(word.english),
+                escapeCSV(word.polish),
+                escapeCSV(word.defPL),
+                escapeCSV(word.defEN),
+                escapeCSV(word.examplePL),
+                escapeCSV(word.exampleEN)
+            ]);
+
+            // Combine headers and rows
+            const csvContent = [headers, ...rows].map(row => row.join(',')).join('\n');
+
+            // Create blob and download
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+            link.setAttribute('download', `slowka_angielskie_${new Date().toISOString().split('T')[0]}.csv`);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            alert('Plik CSV został pobrany!');
+        }
+
+        function importFromCSV(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const csv = e.target.result;
+                    const lines = csv.trim().split('\n');
+                    
+                    if (lines.length < 2) {
+                        alert('Plik CSV jest pusty lub ma niepoprawny format!');
+                        return;
+                    }
+
+                    // Skip header row
+                    const imported = [];
+                    for (let i = 1; i < lines.length; i++) {
+                        const values = parseCSVLine(lines[i]);
+                        if (values.length >= 2 && values[0]) {
+                            imported.push({
+                                id: Date.now() + i,
+                                english: values[0],
+                                polish: values[1],
+                                defPL: values[2] || '',
+                                defEN: values[3] || '',
+                                examplePL: values[4] || '',
+                                exampleEN: values[5] || ''
+                            });
+                        }
+                    }
+
+                    if (imported.length === 0) {
+                        alert('Nie znaleziono słówek do importu!');
+                        return;
+                    }
+
+                    // Ask if user wants to replace or merge
+                    if (vocabulary.length > 0) {
+                        const shouldReplace = confirm(`Masz już ${vocabulary.length} słówek. Czy chcesz:\n\nOK = Dodać ${imported.length} nowych słówek\nAnuluj = Zastąpić wszystkie słówka`);
+                        if (!shouldReplace) {
+                            vocabulary = [];
+                        }
+                    }
+
+                    vocabulary = vocabulary.concat(imported);
+                    saveToStorage();
+                    renderVocabulary();
+                    alert(`Zaimportowano ${imported.length} słówek!`);
+                } catch (error) {
+                    alert('Błąd podczas importu! Sprawdź format pliku CSV.');
+                    console.error(error);
+                }
+            };
+            reader.readAsText(file);
+
+            // Reset input
+            event.target.value = '';
+        }
+
+        function escapeCSV(str) {
+            if (!str) return '""';
+            if (str.includes(',') || str.includes('"') || str.includes('\n')) {
+                return '"' + str.replace(/"/g, '""') + '"';
+            }
+            return str;
+        }
+
+        function parseCSVLine(line) {
+            const result = [];
+            let current = '';
+            let insideQuotes = false;
+
+            for (let i = 0; i < line.length; i++) {
+                const char = line[i];
+                const nextChar = line[i + 1];
+
+                if (char === '"') {
+                    if (insideQuotes && nextChar === '"') {
+                        current += '"';
+                        i++;
+                    } else {
+                        insideQuotes = !insideQuotes;
+                    }
+                } else if (char === ',' && !insideQuotes) {
+                    result.push(current.trim());
+                    current = '';
+                } else {
+                    current += char;
+                }
+            }
+
+            result.push(current.trim());
+            return result;
+        }
+
+        loadFromStorage();
+    </script>
+</body>
+</html>
